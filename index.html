@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokemon $50 Gacha Tracker | CollectorCrypt</title>
+    <meta name="description" content="Real-time stats for the Pokemon $50 Gacha Machine on Solana">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="bg-grid"></div>
+    <div class="bg-glow glow-1"></div>
+    <div class="bg-glow glow-2"></div>
+    <div class="bg-glow glow-3"></div>
+    <div class="noise-overlay"></div>
+    
+    <header>
+        <div class="logo">
+            <div class="logo-icon">
+                <svg viewBox="0 0 32 32" fill="none">
+                    <defs>
+                        <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#00f5d4"/>
+                            <stop offset="100%" style="stop-color:#f15bb5"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M16 2L2 9v14l14 7 14-7V9L16 2z" stroke="url(#logoGrad)" stroke-width="2" fill="none"/>
+                    <circle cx="16" cy="16" r="6" fill="url(#logoGrad)" opacity="0.3"/>
+                    <circle cx="16" cy="16" r="3" fill="url(#logoGrad)"/>
+                </svg>
+            </div>
+            <span class="logo-text">PKMN<span class="accent">$50</span></span>
+        </div>
+        <nav>
+            <a href="#overview" class="nav-link active" data-section="overview">
+                <span class="nav-icon">📊</span>
+                <span>Overview</span>
+            </a>
+            <a href="#inventory" class="nav-link" data-section="inventory">
+                <span class="nav-icon">📦</span>
+                <span>Inventory</span>
+            </a>
+            <a href="#legendaries" class="nav-link" data-section="legendaries">
+                <span class="nav-icon">⭐</span>
+                <span>Legendaries</span>
+            </a>
+            <a href="#advisor" class="nav-link" data-section="advisor">
+                <span class="nav-icon">🎯</span>
+                <span>Advisor</span>
+            </a>
+            <a href="#leaderboard" class="nav-link" data-section="leaderboard">
+                <span class="nav-icon">🏆</span>
+                <span>Leaderboard</span>
+            </a>
+        </nav>
+        <div class="connection-status" id="connection-status">
+            <span class="status-dot"></span>
+            <span class="status-text">Connecting...</span>
+        </div>
+    </header>
+
+    <main>
+        <!-- Overview Section -->
+        <section id="overview" class="section active">
+            <div class="section-header">
+                <h1>Pokemon $50 Machine</h1>
+                <p class="subtitle">Live stats from the CollectorCrypt PKMN $50 Gacha</p>
+                <div class="last-update" id="last-update">Last update: --</div>
+            </div>
+
+            <div class="hero-stats">
+                <div class="hero-stat primary">
+                    <div class="hero-stat-icon">🎰</div>
+                    <div class="hero-stat-content">
+                        <span class="hero-stat-value" id="total-spins">--</span>
+                        <span class="hero-stat-label">Total Spins</span>
+                    </div>
+                    <div class="hero-stat-glow"></div>
+                </div>
+                <div class="hero-stat legendary">
+                    <div class="hero-stat-icon">⭐</div>
+                    <div class="hero-stat-content">
+                        <span class="hero-stat-value" id="total-legendaries">--</span>
+                        <span class="hero-stat-label">Legendaries</span>
+                    </div>
+                    <div class="hero-stat-glow"></div>
+                </div>
+                <div class="hero-stat gap">
+                    <div class="hero-stat-icon">🔥</div>
+                    <div class="hero-stat-content">
+                        <span class="hero-stat-value" id="current-gap">--</span>
+                        <span class="hero-stat-label">Current Gap</span>
+                    </div>
+                    <div class="hero-stat-glow"></div>
+                </div>
+                <div class="hero-stat avg">
+                    <div class="hero-stat-icon">📈</div>
+                    <div class="hero-stat-content">
+                        <span class="hero-stat-value" id="avg-gap">--</span>
+                        <span class="hero-stat-label">Average Gap</span>
+                    </div>
+                    <div class="hero-stat-glow"></div>
+                </div>
+            </div>
+
+            <div class="overview-grid">
+                <div class="card streak-card">
+                    <div class="card-header">
+                        <h2>🔥 Streak Analysis</h2>
+                        <span class="badge" id="streak-badge">NORMAL</span>
+                    </div>
+                    <div class="streak-content">
+                        <div class="recent-gaps" id="recent-gaps">
+                            <!-- Populated by JS -->
+                        </div>
+                        <div class="streak-message" id="streak-message">
+                            Loading streak analysis...
+                        </div>
+                        <div class="streak-prediction" id="streak-prediction">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card ev-card">
+                    <div class="card-header">
+                        <h2>💰 Expected Value</h2>
+                        <button class="refresh-btn" id="refresh-ev" title="Refresh EV">⟳</button>
+                    </div>
+                    <div class="ev-content">
+                        <div class="ev-main">
+                            <div class="ev-item">
+                                <span class="ev-label">Machine EV</span>
+                                <span class="ev-value" id="machine-ev">$--</span>
+                            </div>
+                            <div class="ev-item highlight">
+                                <span class="ev-label">True EV</span>
+                                <span class="ev-value" id="true-ev">$--</span>
+                            </div>
+                            <div class="ev-item">
+                                <span class="ev-label">Pack Cost</span>
+                                <span class="ev-value">$50</span>
+                            </div>
+                        </div>
+                        <div class="ev-roi" id="ev-roi">
+                            <span class="roi-label">Expected ROI</span>
+                            <span class="roi-value">--%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card activity-card">
+                    <div class="card-header">
+                        <h2>⚡ Recent Activity</h2>
+                        <div class="live-indicator">
+                            <span class="pulse"></span>
+                            <span>LIVE</span>
+                        </div>
+                    </div>
+                    <div class="activity-list" id="activity-list">
+                        <div class="loading-placeholder">Loading activity...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="gap-chart-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>📉 Gap Trend (Last 50 Legendaries)</h2>
+                        <div class="chart-legend">
+                            <span class="legend-item hot">● Hot (&lt;50)</span>
+                            <span class="legend-item cold">● Cold (&gt;200)</span>
+                            <span class="legend-item avg">― Average</span>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <div class="gap-chart" id="gap-chart">
+                            <!-- Populated by JS -->
+                        </div>
+                        <div class="chart-axis">
+                            <span class="axis-label">← Older | Recent →</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Inventory Section -->
+        <section id="inventory" class="section">
+            <div class="section-header">
+                <h1>Machine Inventory</h1>
+                <p class="subtitle">Current NFTs loaded in the gacha machine</p>
+            </div>
+
+            <div class="inventory-stats" id="inventory-stats">
+                <div class="inv-stat">
+                    <span class="inv-stat-value" id="inv-total">--</span>
+                    <span class="inv-stat-label">Total Cards</span>
+                </div>
+                <div class="inv-stat">
+                    <span class="inv-stat-value" id="inv-value">$--</span>
+                    <span class="inv-stat-label">Total Value</span>
+                </div>
+                <div class="inv-stat">
+                    <span class="inv-stat-value" id="inv-avg">$--</span>
+                    <span class="inv-stat-label">Avg Value</span>
+                </div>
+                <button class="refresh-btn inventory-refresh" id="refresh-inventory" title="Refresh Inventory">⟳ Refresh</button>
+            </div>
+
+            <div class="inventory-grid">
+                <div class="card rarity-breakdown-card">
+                    <div class="card-header">
+                        <h2>📊 Rarity Breakdown</h2>
+                    </div>
+                    <div class="rarity-breakdown" id="rarity-breakdown">
+                        <div class="loading-placeholder">Loading inventory...</div>
+                    </div>
+                </div>
+
+                <div class="card top-nfts-card">
+                    <div class="card-header">
+                        <h2>🏆 Top 10 Most Valuable</h2>
+                    </div>
+                    <div class="top-nfts-list" id="top-nfts-list">
+                        <div class="loading-placeholder">Loading inventory...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Legendaries Section -->
+        <section id="legendaries" class="section">
+            <div class="section-header">
+                <h1>Legendary Drops</h1>
+                <p class="subtitle">All legendary NFT wins with gap analysis</p>
+            </div>
+
+            <div class="legendaries-filters">
+                <div class="filter-group">
+                    <label>Show:</label>
+                    <select id="legendaries-limit">
+                        <option value="10">10</option>
+                        <option value="25" selected>25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                    <span>per page</span>
+                </div>
+                <div class="pagination" id="legendaries-pagination">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <div class="legendaries-table-wrapper">
+                <table class="legendaries-table">
+                    <thead>
+                        <tr>
+                            <th>Pack #</th>
+                            <th>NFT</th>
+                            <th>Winner</th>
+                            <th>Gap</th>
+                            <th>Value</th>
+                            <th>Time</th>
+                            <th>Tx</th>
+                        </tr>
+                    </thead>
+                    <tbody id="legendaries-tbody">
+                        <tr><td colspan="7" class="loading-placeholder">Loading legendaries...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Advisor Section -->
+        <section id="advisor" class="section">
+            <div class="section-header">
+                <h1>Spin Advisor</h1>
+                <p class="subtitle">Statistical analysis and probability insights</p>
+                <div class="advisor-update" id="advisor-update-time"></div>
+            </div>
+
+            <div class="advisor-wallet-input">
+                <label for="wallet-address">Track Specific Wallet (optional)</label>
+                <div class="input-group">
+                    <input type="text" id="wallet-address" placeholder="Enter Solana wallet address...">
+                    <button class="btn btn-primary" id="track-wallet">Track</button>
+                    <button class="btn btn-ghost" id="clear-wallet">Clear</button>
+                </div>
+            </div>
+
+            <div class="advisor-grid">
+                <div class="card probability-card">
+                    <div class="card-header">
+                        <h2>🎯 Current Probability</h2>
+                        <div class="live-indicator">
+                            <span class="pulse"></span>
+                            <span>LIVE</span>
+                        </div>
+                    </div>
+                    <div class="probability-content">
+                        <div class="prob-main">
+                            <div class="prob-circle" id="prob-circle">
+                                <svg viewBox="0 0 100 100">
+                                    <circle class="prob-bg" cx="50" cy="50" r="45"/>
+                                    <circle class="prob-fill" cx="50" cy="50" r="45" id="prob-fill"/>
+                                </svg>
+                                <div class="prob-text">
+                                    <span class="prob-value" id="prob-value">--%</span>
+                                    <span class="prob-label">Next Spin</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="confidence-intervals">
+                            <div class="ci-item">
+                                <span class="ci-label">Wilson 95% CI</span>
+                                <span class="ci-value" id="wilson-ci">[--%, --%]</span>
+                            </div>
+                            <div class="ci-item">
+                                <span class="ci-label">Bayesian CrI</span>
+                                <span class="ci-value" id="bayes-ci">[--%, --%]</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card scenarios-card">
+                    <div class="card-header">
+                        <h2>📊 Expected Value Scenarios</h2>
+                    </div>
+                    <div class="scenarios-content">
+                        <div class="scenario worst">
+                            <div class="scenario-info">
+                                <span class="scenario-label">Worst Case</span>
+                                <span class="scenario-desc">$2K Legendary</span>
+                            </div>
+                            <span class="scenario-ev" id="ev-worst">$--</span>
+                        </div>
+                        <div class="scenario avg">
+                            <div class="scenario-info">
+                                <span class="scenario-label">Average</span>
+                                <span class="scenario-desc">$6K Legendary</span>
+                            </div>
+                            <span class="scenario-ev" id="ev-avg">$--</span>
+                        </div>
+                        <div class="scenario best">
+                            <div class="scenario-info">
+                                <span class="scenario-label">Best Case</span>
+                                <span class="scenario-desc">$10K Legendary</span>
+                            </div>
+                            <span class="scenario-ev" id="ev-best">$--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card heatmap-card">
+                    <div class="card-header">
+                        <h2>🕐 Hour-of-Day Heatmap</h2>
+                        <span class="timezone-info" id="timezone-info">Loading...</span>
+                    </div>
+                    <div class="heatmap-container">
+                        <div class="heatmap" id="hourly-heatmap">
+                            <!-- Populated by JS -->
+                        </div>
+                        <div class="heatmap-legend">
+                            <span>Low</span>
+                            <div class="legend-gradient"></div>
+                            <span>High</span>
+                        </div>
+                    </div>
+                    <div class="heatmap-insights" id="heatmap-insights">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <div class="card survival-card">
+                    <div class="card-header">
+                        <h2>📈 Survival Analysis</h2>
+                    </div>
+                    <div class="survival-content">
+                        <div class="survival-stat">
+                            <span class="survival-label">Median Gap</span>
+                            <span class="survival-value" id="median-gap">--</span>
+                        </div>
+                        <div class="survival-stat">
+                            <span class="survival-label">75th Percentile</span>
+                            <span class="survival-value" id="p75-gap">--</span>
+                        </div>
+                        <div class="survival-stat">
+                            <span class="survival-label">95th Percentile</span>
+                            <span class="survival-value" id="p95-gap">--</span>
+                        </div>
+                        <div class="survival-stat">
+                            <span class="survival-label">Max Observed</span>
+                            <span class="survival-value" id="max-gap">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Leaderboard Section -->
+        <section id="leaderboard" class="section">
+            <div class="section-header">
+                <h1>Leaderboard</h1>
+                <p class="subtitle">Top winners by legendary count and value</p>
+            </div>
+
+            <div class="leaderboard-container">
+                <div class="podium" id="podium">
+                    <div class="loading-placeholder">Loading leaderboard...</div>
+                </div>
+
+                <div class="leaderboard-table-wrapper">
+                    <table class="leaderboard-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Wallet</th>
+                                <th>Legendaries</th>
+                                <th>Total Value</th>
+                                <th>Last Win</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboard-tbody">
+                            <tr><td colspan="5" class="loading-placeholder">Loading leaderboard...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>Tracking <a href="https://gacha.collectorcrypt.com/" target="_blank" rel="noopener">CollectorCrypt</a> on Solana</p>
+            <p class="disclaimer">⚠️ This is an independent tracker. Gacha involves risk - never spend more than you can afford to lose.</p>
+        </div>
+    </footer>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
